@@ -97,7 +97,7 @@ EXTERNAL SOURCES:
     :path: "../composeApp"
 
 SPEC CHECKSUMS:
-  composeApp: 566a3098fb261e357240ba9987ddeeda065a21e3
+  composeApp: aaa05574b14fe723f3708ccccdc7fc5a3f298015
   FirebaseAppCheckInterop: d58366471f1dadf2ed998b15f85c658458a10142
   FirebaseAuth: 88beaef7c688a2950541552b6dd195d22137c41a
   FirebaseAuthInterop: deb2638881b5d98c88c4371dd0de65b6110f217b

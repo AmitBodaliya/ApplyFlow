@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 
 
@@ -81,6 +80,7 @@ fun SelectOptionDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceDim)
                             .clickable { onSelect(id) },
                         contentAlignment = Alignment.Center
                     ) {

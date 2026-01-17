@@ -6,7 +6,14 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7F8217157CEB4AAF37A14A48 /* Pods_iosApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A9D8F6182B9D3896EEF33827 /* Pods_iosApp.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		6A987031CE300F4DECFD749B /* Pods-iosApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iosApp.release.xcconfig"; path = "Target Support Files/Pods-iosApp/Pods-iosApp.release.xcconfig"; sourceTree = "<group>"; };
+		A9D8F6182B9D3896EEF33827 /* Pods_iosApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_iosApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CBF9872F34600C6DBF18E93B /* Pods-iosApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iosApp.debug.xcconfig"; path = "Target Support Files/Pods-iosApp/Pods-iosApp.debug.xcconfig"; sourceTree = "<group>"; };
 		CFD7D24F6327FB81F0193C2A /* ApplyFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ApplyFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -43,12 +50,21 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7F8217157CEB4AAF37A14A48 /* Pods_iosApp.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		035B9BCE8FB8EDBB7CB101C5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A9D8F6182B9D3896EEF33827 /* Pods_iosApp.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		41E09691328DABD41CFE553F /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -64,12 +80,15 @@
 				B8B9545564F2AE4E60A7FD2E /* iosApp */,
 				41E09691328DABD41CFE553F /* Products */,
 				EBA27D8ACF41061F4552D1B4 /* Pods */,
+				035B9BCE8FB8EDBB7CB101C5 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
 		EBA27D8ACF41061F4552D1B4 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
+				CBF9872F34600C6DBF18E93B /* Pods-iosApp.debug.xcconfig */,
+				6A987031CE300F4DECFD749B /* Pods-iosApp.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -81,10 +100,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2357221F4166E6BBDFF4B8F6 /* Build configuration list for PBXNativeTarget "iosApp" */;
 			buildPhases = (
+				B235C5F45326CF192838834B /* [CP] Check Pods Manifest.lock */,
 				306586BD58CAB2D3CA90337B /* Compile Kotlin Framework */,
 				392CDF37344C4A4B9012794F /* Sources */,
 				E372D34010CB38563720CAF9 /* Frameworks */,
 				949593FFA2B8F9060EAF3965 /* Resources */,
+				9581A40B4317489A756362F1 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -161,6 +182,45 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :composeApp:embedAndSignAppleFrameworkForXcode\n";
+		};
+		9581A40B4317489A756362F1 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-iosApp/Pods-iosApp-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-iosApp/Pods-iosApp-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-iosApp/Pods-iosApp-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		B235C5F45326CF192838834B /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-iosApp-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -242,6 +302,7 @@
 		};
 		47056A51570FD59FC51A0008 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6A987031CE300F4DECFD749B /* Pods-iosApp.release.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -328,6 +389,7 @@
 		};
 		D0292F670E8ED6E53CA5F9E0 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = CBF9872F34600C6DBF18E93B /* Pods-iosApp.debug.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;

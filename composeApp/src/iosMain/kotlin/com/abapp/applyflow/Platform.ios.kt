@@ -10,24 +10,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.UIKitView
-import com.russhwolf.settings.Settings
+import com.abapp.applyflow.file.PlatformFile
 import com.russhwolf.settings.NSUserDefaultsSettings
+import com.russhwolf.settings.Settings
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.Foundation.NSLog
-import platform.Foundation.NSNotificationCenter
-import platform.Foundation.NSOperationQueue
-import platform.Foundation.NSURL
-import platform.Foundation.NSURLSession
-import platform.Foundation.dataTaskWithURL
+import platform.Foundation.*
+import platform.darwin.*
+import platform.PDFKit.*
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDevice
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageView
 import platform.UIKit.UIKeyboardWillHideNotification
 import platform.UIKit.UIKeyboardWillShowNotification
+import platform.UIKit.UIPasteboard
 import platform.UIKit.UIViewContentMode
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.Foundation.NSData
+import platform.Foundation.create
+import kotlinx.cinterop.*
+import platform.UIKit.*
+import platform.Foundation.NSCharacterSet
+import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
+import platform.CoreGraphics.CGRectMake
+import platform.UIKit.*
 
 
 
@@ -113,6 +120,115 @@ actual fun isKeyboardVisible(): Boolean {
 }
 
 
+actual fun getClipboardText(): String {
+    return UIPasteboard.generalPasteboard.string ?: ""
+}
+
+
+
+
+actual fun openEmailApp(
+    to: String,
+    subject: String,
+    body: String
+) {
+    val encodedSubject = "subject.encodeURLQueryComponent()"
+    val encodedBody = "body.encodeURLQueryComponent()"
+
+    val mailUrlString =
+        "mailto:$to?subject=$encodedSubject&body=$encodedBody"
+
+    val mailUrl = NSURL.URLWithString(mailUrlString)
+    val app = UIApplication.sharedApplication
+
+    if (mailUrl != null && app.canOpenURL(mailUrl)) {
+        app.openURL(mailUrl)
+    }
+}
+
+
+actual fun String.encodeUrl(): String {
+    return (this as NSString)
+        .stringByAddingPercentEncodingWithAllowedCharacters(
+            NSCharacterSet.URLQueryAllowedCharacterSet
+        ) ?: this
+}
+
+
+
+
+@OptIn(ExperimentalForeignApi::class)
+actual fun shareText(text: String) {
+    val activityItems = listOf(text)
+    val activityViewController = UIActivityViewController(activityItems, null)
+
+    (UIApplication.sharedApplication.windows().first() as UIWindow?)?.rootViewController?.presentViewController(
+        activityViewController as UIViewController,
+        animated = true,
+        completion = null,
+    )
+
+}
+
+
+//fun getRootViewController(): UIViewController? {
+//    val appDelegate = UIApplication.sharedApplication.delegate
+//    return appDelegate?.window?.rootViewController
+//}
+
+
+
+
+//actual fun openLink(url: String) {
+//    val url = NSURL.URLWithString(url) ?: return
+//
+//    dispatch_async(dispatch_get_main_queue()) {
+//        UIApplication.sharedApplication.openURL(
+//            url,
+//            options = emptyMap<Any?, Any?>(),
+//            completionHandler = null
+//        )
+//    }
+//}
+
+
+
+
+@OptIn(ExperimentalForeignApi::class)
+actual fun sendMailWithAttachment(
+    to: String,
+    subject: String,
+    body: String,
+    filePath: String
+) {
+    val fileUrl = NSURL.fileURLWithPath(filePath)
+
+
+    dispatch_async(dispatch_get_main_queue()) {
+
+        val items = listOf(
+            "To: $to\nSubject: $subject\n\n$body",
+            fileUrl
+        )
+
+        val controller = UIActivityViewController(
+            activityItems = items,
+            applicationActivities = null
+        )
+
+        // iPad fix
+        controller.popoverPresentationController?.apply {
+            sourceView = UIApplication.sharedApplication.keyWindow
+            sourceRect = CGRectMake(0.0, 0.0, 1.0, 1.0)
+        }
+
+        UIApplication.sharedApplication.keyWindow
+            ?.rootViewController
+            ?.presentViewController(controller, true, null)
+    }
+}
+
+
 
 
 
@@ -164,3 +280,35 @@ actual fun NetworkImage(
         }
     )
 }
+
+
+@Composable
+actual fun PdfPreview(
+    file: PlatformFile,
+    modifier: Modifier
+) {
+    UIKitView(
+        modifier = modifier,
+        factory = {
+            val data = file.bytes.toNSData()
+            val document = PDFDocument(data)
+            val pdfView = PDFView()
+
+            pdfView.document = document
+            pdfView.autoScales = true
+
+            pdfView
+        }
+    )
+}
+
+
+
+@OptIn(ExperimentalForeignApi::class)
+fun ByteArray.toNSData(): NSData =
+    memScoped {
+        NSData.create(
+            bytes = allocArrayOf(this@toNSData),
+            length = this@toNSData.size.toULong()
+        )
+    }

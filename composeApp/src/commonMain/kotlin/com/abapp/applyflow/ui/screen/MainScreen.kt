@@ -59,6 +59,7 @@ fun MainScreen(
     //tab
     val selectedScreenType = appViewModel.selectedScreenType
 
+
     val screens = listOf(
         ScreenType.CLIPBOARD,
         ScreenType.MAILER,
@@ -102,7 +103,7 @@ fun MainScreen(
                     Text(
                         modifier = Modifier
                             .padding(horizontal = 15.dp, vertical = 5.dp),
-                        text = "ApplyFlow",
+                        text = selectedScreenType.toScreen().title,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -116,7 +117,6 @@ fun MainScreen(
         bottomBar = {
             NavigationBar(
                 modifier = Modifier,
-                containerColor = Color.White
             ) {
                 screens.forEach { type ->
 
@@ -168,34 +168,38 @@ fun MainScreen(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
+            if (false && selectedScreenType == ScreenType.CLIPBOARD) {
+                FloatingActionButton(
+                    onClick = {
 
-                },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = Color.White,
-                shape = CircleShape
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+                    },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add")
+                }
             }
         }
 
     ) { paddingValues ->
 
-        Box {
+        Box(
+            modifier = Modifier
+                .padding(paddingValues)
+                .padding(horizontal = 10.dp)
+        ) {
             when (selectedScreenType) {
 
 
                 ScreenType.CLIPBOARD -> {
-                    ClipBoardScreen(
-                        paddingValues = paddingValues
-                    )
+                    ClipBoardScreen()
                 }
 
 
                 ScreenType.MAILER -> {
                     MailerScreen(
-                        paddingValues = paddingValues,
+                        appViewModel = appViewModel
                     )
                 }
 

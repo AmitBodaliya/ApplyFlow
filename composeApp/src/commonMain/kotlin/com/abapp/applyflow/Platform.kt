@@ -2,7 +2,9 @@ package com.abapp.applyflow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import com.abapp.applyflow.file.PlatformFile
 import com.russhwolf.settings.Settings
 
 
@@ -31,6 +33,30 @@ expect fun deviceType(): String
 expect fun isKeyboardVisible(): Boolean
 
 
+expect fun getClipboardText(): String
+
+
+expect fun openEmailApp(
+    to: String,
+    subject: String,
+    body: String
+)
+
+
+expect fun String.encodeUrl(): String
+
+expect fun shareText(text: String)
+
+
+expect fun sendMailWithAttachment(
+    to: String,
+    subject: String,
+    body: String,
+    filePath: String
+)
+
+
+
 
 @Composable
 expect fun NetworkImage(
@@ -39,3 +65,9 @@ expect fun NetworkImage(
     contentScale: ContentScale = ContentScale.Crop
 )
 
+
+@Composable
+expect fun PdfPreview(
+    file: PlatformFile,
+    modifier: Modifier = Modifier
+)

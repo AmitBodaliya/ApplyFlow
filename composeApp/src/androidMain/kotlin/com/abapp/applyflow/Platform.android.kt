@@ -8,6 +8,9 @@ import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -29,7 +33,17 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
-
+import java.io.File
+import androidx.compose.runtime.*
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
+import com.abapp.applyflow.file.PlatformFile
+import androidx.core.graphics.createBitmap
+import android.content.ClipboardManager
+import android.net.Uri
+import androidx.core.content.FileProvider
+import io.kamel.core.applicationContext
+import java.net.URLEncoder
 
 
 class AndroidPlatform : Platform {
@@ -95,13 +109,92 @@ actual fun isKeyboardVisible(): Boolean {
 
 
 
+actual fun getClipboardText(): String {
+    val clipboard = androidContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+
+    val clip = clipboard.primaryClip
+    return clip?.getItemAt(0)?.text?.toString().orEmpty()
+}
+
+
+
+actual fun openEmailApp(
+    to: String,
+    subject: String,
+    body: String
+) {
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = "mailto:".toUri()
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+        setPackage("com.google.android.gm")
+    }
+
+    try {
+        applicationContext?.startActivity(intent)
+    } catch (e: Exception) {
+        val fallbackIntent = Intent(Intent.ACTION_SENDTO).apply {
+            data = "mailto:$to?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}".toUri()
+        }
+        applicationContext?.startActivity(fallbackIntent)
+    }
+}
+
+
+actual fun String.encodeUrl(): String {
+    return URLEncoder.encode(this, "UTF-8")
+}
+
+actual fun shareText(text: String) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+
+    val chooser = Intent.createChooser(intent, "Share via")
+    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    androidContext.startActivity(chooser)
+}
+
+
+
+actual fun sendMailWithAttachment(
+    to: String,
+    subject: String,
+    body: String,
+    filePath: String
+) {
+    val file = File(filePath)
+    val uri = FileProvider.getUriForFile(androidContext, "${androidContext.packageName}.fileprovider", file)
+
+
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "*/*"
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    val chooser = Intent.createChooser(intent, "Send email")
+    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    androidContext.startActivity(chooser)
+}
+
+
+
+
+
 @Composable
 actual fun NetworkImage(
     url: String,
     modifier: Modifier,
     contentScale: ContentScale
 ) {
-    val painter = coil.compose.rememberAsyncImagePainter(model = url)
+    val painter = rememberAsyncImagePainter(model = url)
     val state = painter.state
 
     Box(
@@ -117,11 +210,11 @@ actual fun NetworkImage(
         )
 
         when (state) {
-            is coil.compose.AsyncImagePainter.State.Loading -> {
+            is AsyncImagePainter.State.Loading -> {
                 CircularProgressIndicator()
             }
 
-            is coil.compose.AsyncImagePainter.State.Error -> {
+            is AsyncImagePainter.State.Error -> {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -143,3 +236,66 @@ actual fun NetworkImage(
         }
     }
 }
+
+
+
+@Composable
+actual fun PdfPreview(
+    file: PlatformFile,
+    modifier: Modifier
+) {
+    val bitmap by produceState<Bitmap?>(null) {
+        val tempFile = File.createTempFile("preview", ".pdf")
+        tempFile.writeBytes(file.bytes)
+
+        val renderer = PdfRenderer(
+            ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
+        )
+
+        val page = renderer.openPage(0)
+        val bmp = createBitmap(page.width, page.height)
+        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+        page.close()
+        renderer.close()
+
+        value = bmp
+    }
+
+    bitmap?.let {
+        Image(
+            bitmap = it.asImageBitmap(),
+            contentDescription = "PDF Preview",
+            modifier = modifier
+        )
+    }
+}
+
+
+//actual fun renderPdfFirstPage(bytes: ByteArray): ImageBitmap {
+//    val renderer = PdfRenderer(
+//        ParcelFileDescriptor.open(
+//            tempFileFromBytes(androidContext, bytes),
+//            ParcelFileDescriptor.MODE_READ_ONLY
+//        )
+//    )
+//    val page = renderer.openPage(0)
+//    val bitmap = createBitmap(page.width, page.height)
+//    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+//    page.close()
+//    renderer.close()
+//    return bitmap.asImageBitmap()
+//}
+//
+//
+//
+//
+//fun tempFileFromBytes(
+//    context: Context,
+//    bytes: ByteArray
+//): File {
+//    val file = File.createTempFile("preview", ".pdf", context.cacheDir )
+//    FileOutputStream(file).use {
+//        it.write(bytes)
+//    }
+//    return file
+//}

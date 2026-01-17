@@ -58,9 +58,9 @@ fun SplashScreen(
             Text(
                 text = "ApplyFlow",
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 30.sp,
+                    fontSize = 34.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = Color.White
                 )
             )
 
