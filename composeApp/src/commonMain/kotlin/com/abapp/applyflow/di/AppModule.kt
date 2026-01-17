@@ -7,7 +7,7 @@ import org.koin.dsl.module
 import com.abapp.applyflow.api.createHttpClient
 import com.abapp.applyflow.provideSettings
 import com.abapp.applyflow.utils.AppPreferences
-
+import com.abapp.applyflow.viewmodel.AppViewModel
 
 
 //init di
@@ -30,6 +30,9 @@ val appModule = module {
 
     //app preferences
     single { AppPreferences(get()) }
+
+    //app preferences
+    single { AppViewModel() }
 
     //http client
     single { createHttpClient(get()) }

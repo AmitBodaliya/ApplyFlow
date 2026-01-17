@@ -19,7 +19,7 @@ import org.koin.compose.koinInject
 import com.abapp.applyflow.utils.AppPreferences
 import com.abapp.applyflow.ui.theme.AppFlowTheme
 import com.abapp.applyflow.ui.screen.MainScreen
-import com.abapp.applyflow.viewmodel.ViewModel
+import com.abapp.applyflow.viewmodel.AppViewModel
 
 
 @Composable
@@ -100,12 +100,12 @@ object MainScreenNav : Screen {
         val prefs: AppPreferences = koinInject()
 
         //viewmodel
-        val viewModel: ViewModel = koinInject()
+        val appViewModel: AppViewModel = koinInject()
 
 
         MainScreen(
             appPreferences = prefs,
-            viewModel = viewModel,
+            appViewModel = appViewModel,
         )
 
     }

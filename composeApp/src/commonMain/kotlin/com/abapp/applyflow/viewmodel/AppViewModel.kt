@@ -7,7 +7,7 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import com.abapp.applyflow.ui.route.ScreenType
 
 
-class ViewModel() : ScreenModel {
+class AppViewModel() : ScreenModel {
 
 
 

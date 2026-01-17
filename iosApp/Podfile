@@ -1,9 +1,12 @@
 platform :ios, '15.4'
 
-use_frameworks! :linkage => :static
+use_frameworks! :linkage => :static   # 🔥 THIS IS THE FIX
 
 target 'iosApp' do
   pod 'composeApp', path: '../composeApp'
+  pod 'FirebaseAuth'
+  pod 'FirebaseCore'
+  pod 'FirebaseMessaging'
   
 end
 

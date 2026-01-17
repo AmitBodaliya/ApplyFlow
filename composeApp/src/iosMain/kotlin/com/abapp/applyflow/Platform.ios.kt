@@ -132,17 +132,13 @@ actual fun NetworkImage(
         isLoading = true
 
         val nsUrl = NSURL(string = url)
-        if (nsUrl != null) {
-            NSURLSession.sharedSession.dataTaskWithURL(nsUrl) { data, _, _ ->
-                val image = data?.let { UIImage(data = it) }
-                dispatch_async(dispatch_get_main_queue()) {
-                    uiImage = image
-                    isLoading = false
-                }
-            }.resume()
-        } else {
-            isLoading = false
-        }
+        NSURLSession.sharedSession.dataTaskWithURL(nsUrl) { data, _, _ ->
+            val image = data?.let { UIImage(data = it) }
+            dispatch_async(dispatch_get_main_queue()) {
+                uiImage = image
+                isLoading = false
+            }
+        }.resume()
     }
 
     UIKitView(
